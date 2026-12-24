@@ -12,7 +12,7 @@ Card fields: **Scope**, **Prerequisite contract version**, **Acceptance**, **Sta
 |---|---|---|---|
 | P0 Prepare (light) | Interfaces (as Rust traits) + contract tests; spikes (incl. Tauri webview, harness access from Rust); semantic-os capability list; golden-vector recording | none | todo |
 | R0 Rust base (a, b) | R0a Cargo workspace, CI, migration runner, CogMem client; R0b gateway (strangler) in front of the Node BFF | none | todo |
-| R1 Control plane | Capability model (ADR-0009), process sandbox (ADR-0010), accounting / scheduling / trace id (ADR-0011): design accepted, core crates built; needs R0a, must finish before P2 | none (CogMem items are additive requests, not prerequisites) | todo |
+| R1 Control plane | Capability model (ADR-0009), process sandbox (ADR-0010), accounting / scheduling / trace id (ADR-0011): core crates built; needs R0a, must finish before P2 | none (CogMem items are additive requests, not prerequisites) | todo |
 | P1 Memory switch | `CogMemProvider` (Rust; needs R0a), writer / context-pack via provider, corpus read-back, workspace map, dual-write, memory canvas | dual-write ≥ v0.1; switch-read ≥ v0.3; precedent/decision/reasoning switch waits v0.4 / v0.5 | todo |
 | P2 pi + native chat UI + orchestration | pi adapter, native chat/trajectory/composer, fde-x MCP server, orchestration (needs R0b and R1) | none (does not block CogMem) | todo |
 | P3 Claude Code, Codex | Two adapters, per-session choice, projection, pty fallback, cross-harness orchestration | none | todo |
@@ -43,12 +43,12 @@ Card fields: **Scope**, **Prerequisite contract version**, **Acceptance**, **Sta
 - 中文：R0a 建 Cargo workspace、CI、迁移运行器、CogMem 客户端；R0b 建绞杀式网关，界面经网关无改动可用，首批原生路由（如 plan）通过一致性测试，之后冻结 Node 后端。
 
 ## R1 Control plane / 控制面
-- **Scope:** decide ADR-0009 (capability model), ADR-0010 (process sandbox) and ADR-0011 (accounting, scheduling, trace id) using the P0 spike results; build crates `capability` (grants, attenuation, single enforcement middleware, audit), `sandbox` (profile generation; Linux and macOS backends first, Windows as best effort), `scheduler` (usage events, queue, budgets, model proxy) and W3C `traceparent` propagation; one migration for grants, audit, usage and queue. Business-gate confirmation tokens (ADR-0003) are wrapped, not changed. Send the trace header to CogMem and file the additive requests (on-behalf-of session id, trace id in recall explanation) to CogMem; do not wait for them.
+- **Scope:** implement the accepted ADR-0009 (capability model), ADR-0010 (process sandbox) and ADR-0011 (accounting, scheduling, trace id), resolving their `[VERIFY]` items with the P0 spike results; build crates `capability` (grants, attenuation, single enforcement middleware, audit), `sandbox` (profile generation; Linux and macOS backends first, Windows as best effort), `scheduler` (usage events, queue, budgets, model proxy) and W3C `traceparent` propagation; one migration for grants, audit, usage and queue. Business-gate confirmation tokens (ADR-0003) are wrapped, not changed. Send the trace header to CogMem and file the additive requests (on-behalf-of session id, trace id in recall explanation) to CogMem; do not wait for them.
 - **Prerequisite phase:** R0a. Must be done before P2, because the fde-x MCP server fixes the tool surface.
 - **Prerequisite contract version:** none.
 - **Acceptance:** the verification lists of ADR-0009, ADR-0010 and ADR-0011 pass on Linux and macOS; Windows status recorded in the platform matrix; red-line cases pass with the new middleware in place; no CogMem `admin` token is used for agent sessions.
 - **Status:** todo
-- 中文：依据 P0 spike 结论定下 ADR-0009（能力模型）、ADR-0010（进程沙箱）、ADR-0011（核算、调度、trace id），实现 `capability`、`sandbox`（先 Linux、macOS，Windows 尽力）、`scheduler` 三个 crate 与 `traceparent` 传递，一张迁移；业务闸确认令牌只被包裹、不改；向 CogMem 发送 trace 头并提增量请求，但不等待。前置 R0a，须在 P2 前完成。验收：三份 ADR 的验证项在 Linux、macOS 通过，Windows 记入平台矩阵，红线用例通过，agent 会话不使用 CogMem `admin` 令牌。
+- 中文：落实已接受的 ADR-0009（能力模型）、ADR-0010（进程沙箱）、ADR-0011（核算、调度、trace id），实现 `capability`、`sandbox`（先 Linux、macOS，Windows 尽力）、`scheduler` 三个 crate 与 `traceparent` 传递，一张迁移；业务闸确认令牌只被包裹、不改；向 CogMem 发送 trace 头并提增量请求，但不等待。前置 R0a，须在 P2 前完成。验收：三份 ADR 的验证项在 Linux、macOS 通过，Windows 记入平台矩阵，红线用例通过，agent 会话不使用 CogMem `admin` 令牌。
 
 ## P1 Memory switch / 记忆切换
 - **Scope:** `CogMemProvider` in Rust (crate `memory`, R0a); writer and context-pack through the provider; corpus read-back by `sourceRef`; workspace mapping; dual-write and compare; memory canvas on CogMem's search / graph / ontology / batch-review (whether CogMem `ui-kit` components can be reused is to be evaluated). Details: `cogmem-consumer.md`.

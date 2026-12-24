@@ -182,7 +182,7 @@ All three ship as independent Cargo workspace crates (Rust, ADR-0008), each with
 
 中文：先为每条路由、每个业务闸场景录制 Node BFF 的黄金请求/响应向量（语言无关文件）；Rust 网关占用应用端口，已迁移路由原生处理，其余转发给 Node BFF，界面只看到一个源；模块仅在一致性测试全绿且红线用例在两套实现上都通过后切换，切换期间用配置开关；网关就位后冻结 Node；不得为迎合 Rust 而改基准，行为分歧要么是 Rust 的 bug，要么是记录在案、经负责人批准的行为变更。
 
-## 11. Control plane (phase R1, ADR-0009–0011, Proposed) / 控制面
+## 11. Control plane (phase R1, ADR-0009–0011) / 控制面
 
 fde-x acts as the **control plane** for agents (permissions, isolation, scheduling, memory access, audit), not as their kernel: pi, Claude Code and Codex are external processes. Enforcement therefore has two layers only: the tool-layer checks in the gateway and the OS sandbox. / fde-x 是 agent 的**控制面**（权限、隔离、调度、记忆访问、审计），不是内核：三个 harness 都是外部进程，所以强制只有两层：网关的工具层检查和系统沙箱。
 

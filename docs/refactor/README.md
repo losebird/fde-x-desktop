@@ -8,7 +8,7 @@
 
 1. `AGENTS.md` (§2 precedence and red lines / 优先级与红线)
 2. This file
-3. `docs/adr/` — decisions (0001–0011; **0008 sets the Rust stack**; 0009–0011 are the control plane, Proposed)
+3. `docs/adr/` — decisions (0001–0011; **0008 sets the Rust stack**; 0009–0011 are the control plane)
 4. `plan.md` — target architecture / 目标架构
 5. `phases.md` — task cards P0–P5 (with R0 and R1) with prerequisite contract versions / 阶段任务卡
 6. `cogmem-consumer.md` — how this app consumes CogMem / 如何消费 CogMem
@@ -22,7 +22,7 @@
 | `plan.md` | Target architecture; `HarnessAdapter`; fde-x MCP server and gate tokens; per-session harness; multi-agent orchestration; DSH → replacement map |
 | `phases.md` | P0–P5 task cards |
 | `cogmem-consumer.md` | `MemoryProvider`, writer events, `sourceRef` schemes, workspace mapping, minimum contract versions |
-| `../adr/*` | Eleven decisions (0009–0011 Proposed) |
+| `../adr/*` | Eleven decisions |
 
 ## Related documents in other places / 其他相关文档
 
@@ -36,7 +36,7 @@ EN: Based on a read of the repository architecture, specs and main directories (
 
 ## Open items / 待决
 
-- ADR-0009, ADR-0010 and ADR-0011 (control plane: capabilities, sandbox, accounting / trace id) are Proposed and need the owner's decision before R1. fde-x is a control plane for agents, not their kernel: model calls inside a harness are outside our control unless routed through the fde-x model proxy. / ADR-0009–0011（控制面：能力、沙箱、核算与 trace id）为 Proposed，R1 前需负责人拍板。fde-x 是 agent 的控制面而非内核：harness 内的模型调用，除非经 fde-x 模型代理，否则不在我们控制之内。
+- ADR-0009, ADR-0010 and ADR-0011 (control plane) were accepted on 2026-12-24; their `[VERIFY]` items (sandbox mechanisms, model base URL, nested sandboxes) are resolved by the P0 spike. fde-x is a control plane for agents, not their kernel: model calls inside a harness are outside our control unless routed through the fde-x model proxy. / ADR-0009–0011（控制面）已于 2026-12-24 接受，其中标 `[VERIFY]` 的项（沙箱机制、模型 base URL、嵌套沙箱）由 P0 spike 解决。fde-x 是 agent 的控制面而非内核：harness 内的模型调用，除非经 fde-x 模型代理，否则不在我们控制之内。
 
 - Owner's list of the 2–3 most urgent external-user needs on the CogMem side may change CogMem's pace and therefore the switch-over timing here (ADR-0007). / CogMem 侧外部用户最急的 2–3 项需求，可能改变 CogMem 节奏，进而影响此处切读时间（ADR-0007）。
 - Claude Code and Codex integration surfaces (Agent SDK / ACP / app-server) are unverified; resolved by P0 spike. / Claude Code 与 Codex 的接入面未验证，由 P0 spike 解决。

@@ -1,6 +1,6 @@
 # ADR-0011: Resource accounting, scheduling and one trace id / 资源核算、调度与贯穿的 trace id
 
-- Status / 状态: Proposed
+- Status / 状态: Accepted
 - Date / 日期: 2026-12-24
 - Deciders / 决策人: zxz
 

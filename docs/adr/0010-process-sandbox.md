@@ -1,6 +1,6 @@
 # ADR-0010: Every harness process runs in a per-session OS sandbox / 每个 harness 进程运行在会话级系统沙箱中
 
-- Status / 状态: Proposed
+- Status / 状态: Accepted
 - Date / 日期: 2026-12-24
 - Deciders / 决策人: zxz
 

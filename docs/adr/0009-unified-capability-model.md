@@ -1,6 +1,6 @@
 # ADR-0009: One capability model across business gate, CogMem and MCP tools / 业务闸、CogMem 与 MCP 工具共用一套能力模型
 
-- Status / 状态: Proposed
+- Status / 状态: Accepted
 - Date / 日期: 2026-12-24
 - Deciders / 决策人: zxz
 
