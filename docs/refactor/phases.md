@@ -18,6 +18,10 @@ Card fields: **Scope**, **Prerequisite contract version**, **Acceptance**, **Sta
 | P3 Claude Code, Codex | Two adapters, per-session choice, projection, pty fallback, cross-harness orchestration | none | todo |
 | P4 Generic modules | `biz-gate`, `im-service`, `app-framework` as Rust crates; pin behaviour first, then rewrite with parity tests; regression | none | todo |
 | P5 Remove DSH and Node | Delete DSH deps, patch, plugins, FAISS runtime, Node BFF and Electron; Tauri bundles gateway + CogMem; rewrite README / HANDOFF | P1 switch-read done | todo |
+| M1 Pending-confirmation center | Clean-up of unreferenced pages; one queue for posting, Data-page operations, IM drafts, memory drafts (ADR-0012) | none | todo |
+| M2 Plan merge | Recurring tasks, sub-steps, source links, calendar sync, reminders; workflow pre-enable check, wait-for-confirmation, webhook | none | todo |
+| M3 Home brief and notifications | Morning brief as home view; pending confirmations and notifications; proactive risk check as a collector | none | todo |
+| M4 Business-app forms and publishing | Form generation; draft / preview / publish / rollback; edit-a-copy-then-merge | none | todo |
 
 **General acceptance / 通用验收.** The acceptance items of existing `docs/specs` 01–09 are the baseline; every phase runs the full regression. The red lines (posting three steps, IM never auto-sends, memory cards need a nod) are mandatory test cases in **every** phase. / 现有 `docs/specs` 01–09 的验收项为基线，每阶段全量回归；三条红线每阶段必测。
 
@@ -85,3 +89,44 @@ Card fields: **Scope**, **Prerequisite contract version**, **Acceptance**, **Sta
 - **Acceptance:** starts completely on a clean machine without DSH, Node or Python; installer size drops significantly; the repository has no Node backend code left (UI toolchain excluded).
 - **Status:** todo
 - 中文：干净环境无 DSH、Node、Python 完整启动，安装包体积显著下降；仓库不再有 Node 后端代码（UI 工具链除外）。
+
+---
+
+## M1–M4 Merge phases (ADR-0012) / 合并阶段
+
+> Added by ADR-0012. Design is borrowed from Open Workspace; no code is copied. fde-x's entry points and data model are the base; do not run two systems side by side. Order is fixed: M1 → M2 → M3 → M4. / 由 ADR-0012 新增。借设计、不搬代码；以 fde-x 入口与数据模型为底，不让两套并存；顺序固定 M1 → M2 → M3 → M4。
+
+**Common rules for M1–M4 / 四个阶段的共同规则**
+- **Prerequisite phase:** R0b (gateway), so new routes are served natively by Rust (ADR-0008); where a route is not migrated yet, it stays on the Node BFF behind the gateway `[VERIFY]`. Where to schedule M1–M4 relative to P1–P5 is not decided here `[VERIFY]`; the pacing rule (CogMem first, ADR-0007) still applies, so M1–M4 must not take CogMem's resources. / 前置 R0b，新路由由 Rust 原生提供；与 P1–P5 的先后尚未定，仍须遵守 CogMem 优先的节奏原则。
+- **Prerequisite contract version:** none (CogMem items are additive requests, not prerequisites).
+- **Merge-first check:** before adding a page, record which existing module was checked. A new top-bar entry needs a short note in an ADR or `docs/specs/` saying why no existing module could hold it (ADR-0012 rule 2). / 新增页面前记录已检查的现有模块；新增顶栏入口须说明现有模块为何放不下。
+- **Red lines in every phase:** the three red lines (posting three steps, IM never auto-sends, memory cards need a nod) stay mandatory test cases; "do not restyle FDE-X" still holds. Business-gate confirmation tokens (ADR-0003) are wrapped, not changed. / 三条红线每阶段必测，「不 restyle」不变；业务闸确认令牌只被包裹、不改。
+- **Not in scope:** multi-level approval chains, proxy approval, a visual workflow canvas, importing Open Workspace's runtime, building bi-temporal facts inside fde-x. Mail inbox, meeting-minutes skill, office editor, audio / video meetings and telephony come later, each with its own plan or ADR. / 不做：多级审批链、代理审批、可视化画布、引入对方运行时、在 fde-x 内自建双时态。
+
+## M1 Pending-confirmation center / 待确认中心
+- **Scope:** (0) clean-up first: `src/pages/Tasks.tsx`, `Schedule.tsx`, `Agents.tsx` — confirm they have no references (`[VERIFY]`, needs the full `src` tree), then delete them or move only the useful UI; (1) one queue, based on the status flow of the Data page operation log, shared by posting, Data-page operations, IM drafts and memory drafts; (2) adopt expiry, duplicate-execution guard and a "what changed" summary.
+- **Prerequisite phase:** R0b. Coordinate with R1 so queue actions go through the capability middleware and audit `[VERIFY]`.
+- **Acceptance:** the queue test covers all four sources; a double submit is refused; an expired item cannot be executed; each item shows a "what changed" summary; the unreferenced pages are deleted or explicitly kept; red-line cases pass for posting, IM and memory.
+- **Status:** todo
+- 中文：先清理无引用页面（须在完整 `src` 中确认）；过账、数据页操作、IM 草稿、记忆 draft 进同一队列，补过期作废、防重复执行、改了什么的摘要。验收：四类来源都有测试，重复提交被拒，过期项不可执行，红线用例通过。
+
+## M2 Plan merge / 计划合并
+- **Scope:** keep the three tabs (tasks / schedule / workflows). Tasks: recurring tasks, sub-steps, source links. Schedule: calendar sync and reminders. Workflows: pre-enable check, wait-for-confirmation (uses the M1 queue), webhook. No visual canvas.
+- **Prerequisite phase:** M1.
+- **Acceptance:** each new capability has a test; a workflow cannot be enabled when its pre-enable check fails; a workflow step that needs confirmation waits in the M1 queue and does not continue without it; webhook calls are subject to the capability model (ADR-0009); existing plan routes keep parity.
+- **Status:** todo
+- 中文：保留三个 Tab；补重复任务、子步骤、来源链接、日历同步与提醒；工作流补启用前检查、等待确认（走 M1 队列）、webhook；不做画布。
+
+## M3 Home brief and notifications / 首页早报与通知
+- **Scope:** the morning brief becomes the home view: today's points, pending confirmations (from M1) and notifications. Proactive risk check is one collector of the brief. Check first whether the existing home / notification area can hold it; add a top-bar entry only with a recorded reason.
+- **Prerequisite phase:** M1 (pending confirmations); M2 for task and schedule items.
+- **Acceptance:** the brief shows today's points, pending confirmations and notifications from their sources; the risk check can be turned off; the brief only reads and never executes writes; model usage stays within ADR-0011 budgets.
+- **Status:** todo
+- 中文：早报即首页，含今日要点、待确认、通知；主动风险检查只是一个采集器；早报只读，不执行写入。
+
+## M4 Business-app forms and publishing / 业务应用表单与发布
+- **Scope:** keep the ledger and hosted web apps. Add form generation, draft / preview / publish / rollback, and edit-a-copy-then-merge. Publishing and merging into live data go through the posting three steps and the M1 queue.
+- **Prerequisite phase:** M1. Related to P4 (`app-framework`); decide whether to build on the Node implementation or the Rust crate at the time `[VERIFY]`.
+- **Acceptance:** a generated form can be previewed, published and rolled back; edit-a-copy-then-merge shows the diff and needs confirmation; the posting red line passes; the hosted-app iframe and `/a/:shareId` public page still work.
+- **Status:** todo
+- 中文：保留台账与托管 Web 应用；补表单自动生成、草稿 / 预览 / 发布 / 回滚、先改副本再合并；发布与合并走过账三步和 M1 队列。

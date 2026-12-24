@@ -8,7 +8,7 @@
 
 1. `AGENTS.md` (§2 precedence and red lines / 优先级与红线)
 2. This file
-3. `docs/adr/` — decisions (0001–0011; **0008 sets the Rust stack**; 0009–0011 are the control plane)
+3. `docs/adr/` — decisions (0001–0012; **0008 sets the Rust stack**; 0009–0011 are the control plane; 0012 relaxes the "no new pages" red line and sets the merge rule)
 4. `plan.md` — target architecture / 目标架构
 5. `phases.md` — task cards P0–P5 (with R0 and R1) with prerequisite contract versions / 阶段任务卡
 6. `cogmem-consumer.md` — how this app consumes CogMem / 如何消费 CogMem
@@ -38,5 +38,6 @@ EN: Based on a read of the repository architecture, specs and main directories (
 
 - ADR-0009, ADR-0010 and ADR-0011 (control plane) were accepted on 2026-12-24; their `[VERIFY]` items (sandbox mechanisms, model base URL, nested sandboxes) are resolved by the P0 spike. fde-x is a control plane for agents, not their kernel: model calls inside a harness are outside our control unless routed through the fde-x model proxy. / ADR-0009–0011（控制面）已于 2026-12-24 接受，其中标 `[VERIFY]` 的项（沙箱机制、模型 base URL、嵌套沙箱）由 P0 spike 解决。fde-x 是 agent 的控制面而非内核：harness 内的模型调用，除非经 fde-x 模型代理，否则不在我们控制之内。
 
+- ADR-0012 (relaxed red line 4; merge of overlapping Open Workspace features) was accepted on 2026-12-24. Still open: its four merge phases are not yet in `phases.md`, and its two `[VERIFY]` items (unreferenced pages; comparison not verified by running either product) are unresolved. / ADR-0012（放宽红线第 4 条；合并与 Open Workspace 重叠的功能）已于 2026-12-24 接受。仍待办：四个合并阶段尚未写入 `phases.md`；两处 `[VERIFY]`（无引用的页面、对照未经运行验证）尚未解决。
 - Owner's list of the 2–3 most urgent external-user needs on the CogMem side may change CogMem's pace and therefore the switch-over timing here (ADR-0007). / CogMem 侧外部用户最急的 2–3 项需求，可能改变 CogMem 节奏，进而影响此处切读时间（ADR-0007）。
 - Claude Code and Codex integration surfaces (Agent SDK / ACP / app-server) are unverified; resolved by P0 spike. / Claude Code 与 Codex 的接入面未验证，由 P0 spike 解决。
