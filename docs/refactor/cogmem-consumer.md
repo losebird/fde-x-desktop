@@ -45,6 +45,12 @@ We switch the read path only when the version meets this table **and** consumer-
 - CogMem is also Rust, but **we never depend on CogMem crates** (`cogmem-core` etc.): the contract is REST/MCP only (CogMem ADR-0002). / 即便同为 Rust，也不依赖 CogMem 的 crate，契约只有 REST/MCP。
 - Client: generated from CogMem's OpenAPI once published (CogMem task M1-04), or hand-written against the contract meanwhile. CogMem's planned SDKs are Python and TypeScript (M3.5-03); a Rust SDK would be a request to CogMem, not an assumption. `[VERIFY]` / 客户端：待 CogMem 发布 OpenAPI 后生成，之前按契约手写；CogMem 规划的 SDK 为 Python 与 TypeScript，Rust SDK 是向 CogMem 提的请求，不是假设。
 
+## 3.2 Additive requests to CogMem (control plane) / 向 CogMem 提的增量请求
+
+- Accept an on-behalf-of session id with requests, for CogMem's audit (ADR-0009). / 请求可携带代理会话 id，供 CogMem 审计。
+- Record the W3C `traceparent` header and return the trace id in recall explanations (ADR-0011; aligned with contract v0.6). We send the header from R1 on; nothing breaks if it is ignored. / 记录 `traceparent` 并在召回解释中返回 trace id；R1 起即发送，被忽略也不影响。
+- Neither request changes CogMem's three token tiers; fde-x uses `read_only` and `agent_standard` only for agent sessions. / 两项都不改变 CogMem 三档令牌；fde-x 为 agent 会话只用 `read_only` 与 `agent_standard`。
+
 ## 4. Capabilities we do **not** assume / 我们不假设的能力
 
 Nothing in CogMem's section 2.1 "planned" list (validity windows, as-of queries, abstention, subject dimension, recall explanation, webhook) — all tentative until finalised. / 契约 §2.1 所列规划能力在定稿前一律不依赖。
