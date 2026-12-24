@@ -16,7 +16,7 @@
 2. IM 是真信使；附件不进 Files；拟回/采纳结果进输入框，人点发送；**禁止代码路径里出现自动 `imSend`**。
 3. 业务系统真值在业务系统内（NocoBase 只是其中一个）；生成应用自有数据在 SQLite；两者只引用不复制。所有对业务系统的写 = `biz_preview → 人确认 → biz_write(preview_id)`，无令牌必拒。
 4. 不 restyle：不新增全局样式、不改现有组件的 className 集合与尺寸 token；新组件只能复用现有 className。功能性 class（如 `touch-none`、`pointer-events-none`）允许，提交信息要注明。
-5. 不新增路由、不改顶栏模块集合与顺序（`defaultPanels`）。模块内子视图允许。
+5. 默认不新增路由、不改顶栏模块集合与顺序（`defaultPanels`）。模块内子视图允许。例外（ADR-0012）：现有模块放不下时可新增路由；新增顶栏模块还须先在 ADR 或 `docs/specs/` 中写明为什么现有模块放不下。
 6. 不硬编码 preset 名、模型名、员工号、工作区路径。
 7. 不 `JSON.stringify` Cordis / Session 活对象。
 8. 中文 cwd 禁止 `x-dsh-cwd`（用 `?cwd=`）。
