@@ -181,3 +181,25 @@ All three ship as independent Cargo workspace crates (Rust, ADR-0008), each with
 5. Never "fix" the oracle to match Rust. A divergence is either a Rust bug or a recorded, owner-approved behaviour change.
 
 中文：先为每条路由、每个业务闸场景录制 Node BFF 的黄金请求/响应向量（语言无关文件）；Rust 网关占用应用端口，已迁移路由原生处理，其余转发给 Node BFF，界面只看到一个源；模块仅在一致性测试全绿且红线用例在两套实现上都通过后切换，切换期间用配置开关；网关就位后冻结 Node；不得为迎合 Rust 而改基准，行为分歧要么是 Rust 的 bug，要么是记录在案、经负责人批准的行为变更。
+
+## 11. Control plane (phase R1, ADR-0009–0011) / 控制面
+
+fde-x acts as the **control plane** for agents (permissions, isolation, scheduling, memory access, audit), not as their kernel: pi, Claude Code and Codex are external processes. Enforcement therefore has two layers only: the tool-layer checks in the gateway and the OS sandbox. / fde-x 是 agent 的**控制面**（权限、隔离、调度、记忆访问、审计），不是内核：三个 harness 都是外部进程，所以强制只有两层：网关的工具层检查和系统沙箱。
+
+| Part | Decision | Crate |
+|---|---|---|
+| Capability model | One `(resource, action, constraints)` set per session, granted at the tree root, attenuation only, held by the gateway; human-only actions have no agent capability; CogMem tiers mapped, `admin` never for agents | `capability` |
+| Process sandbox | Per-session OS sandbox derived from capabilities (files, network egress, processes); fail closed; workers always sandboxed | `sandbox` |
+| Accounting and scheduling | Usage per session rolled up to root and workspace; queue, priority, budgets with pause at turn boundaries; optional model proxy for exact usage | `scheduler` |
+| Trace id | W3C `traceparent` from the root through spawn, MCP, gate, model proxy and CogMem requests; stored in all audit records | gateway |
+
+Platform support matrix (filled in by the P0 spike and R1) / 平台支持矩阵（由 P0 spike 与 R1 填写）:
+
+| Platform | Sandbox mechanism `[VERIFY]` | Status |
+|---|---|---|
+| Linux | Landlock + seccomp, or bubblewrap | todo |
+| macOS | Seatbelt profile | todo |
+| Windows | AppContainer + Job Object (best effort) | todo |
+
+CogMem side: no contract change is required. Two additive requests are filed, not assumed: accept an on-behalf-of session id, and record / return the trace id (aligned with "recall explanation", contract v0.6). / CogMem 侧无需改契约；提两项增量请求（代理会话 id、记录并返回 trace id，对齐契约 v0.6「召回解释」），不作为依赖。
+
